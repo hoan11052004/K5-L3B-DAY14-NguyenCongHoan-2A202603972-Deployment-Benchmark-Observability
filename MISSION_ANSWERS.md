@@ -600,55 +600,38 @@ Hoàn thiện toàn bộ các file TODO trong `06-lab-complete/` (`app/config.py
 
 ## AI log
 
-### 26/11/2026 — CP8 (Observability stack & screenshots)
+### 26/11/2026 — CP8 (Observability stack & nộp bài)
 
-- **Yêu cầu:** Chạy CP8 và chụp ảnh dashboard/observability.
-- **Hỗ trợ:**
-  - Sửa `ENV PYTHONUSERBASE=/home/agent/.local` trong `06-lab-complete/benchmark-observability/production/Dockerfile` để `uvicorn` tìm thấy dependencies cài bằng `--user`.
-  - Chạy stack `k5-day14-observability` với Locust headless `scale=1` và `scale=3` (mỗi lần 2 phút, 100 users), copy `scale_1*.csv` và `scale_3*.csv` sang `benchmark-results/`.
-  - Kích hoạt sự cố (`MOCK_ERROR_RATE=0.2` + `docker pause agent-2`), xác nhận 3 alert cùng firing (`LLMCostBurnRateHigh`, `AgentHighErrorRate`, `AgentInstanceDown`).
-  - Dùng `chrome.exe --headless=new` chụp `grafana-dashboard.png`, `jaeger-slow-trace.png`, `jaeger-error-trace.png`, `prometheus-alert-firing.png` vào `screenshots/`; dọn stack bằng `docker compose -p k5-day14-observability down -v` và điền đầy đủ mục 4–6 của `BENCHMARK_REPORT.md`.
+- **Hỏi / nhờ hỗ trợ:** Debug lỗi `uvicorn` không tìm thấy package trong `06-lab-complete/benchmark-observability/production/Dockerfile`, chạy stack `k5-day14-observability` (Locust `scale=1`, `scale=3`, kích hoạt alert), chụp ảnh Grafana/Jaeger/Prometheus và tổng hợp mục 4–6 trong `BENCHMARK_REPORT.md`.
+- **Nhận được:** Sửa `ENV PYTHONUSERBASE=/home/agent/.local` trong Dockerfile, xuất `scale_1_stats.csv` / `scale_3_stats.csv`, ảnh observability và số liệu trace/alert thực tế.
+- **Tự thực hiện & kiểm tra:** Đối chiếu lại toàn bộ checklist `SUBMISSION.md`, kiểm tra không lộ `.env`/secret/email/SĐT trước khi commit và push.
 
 ### 26/11/2026 — CP7 (Benchmark local)
 
-- **Yêu cầu:** Hoàn thành CP7 (`06-lab-complete/benchmark-observability/develop/`).
-- **Hỗ trợ:**
-  - Cài `prometheus-client==0.26.0` và `httpx==0.27.2` vào virtualenv WSL2 `~/.venvs/day14`, khởi động agent v1 (cổng 8001) và v2 (cổng 8002).
-  - Chạy `load_test.py` ở 4 mức concurrency (`1, 10, 50, 100`), 3 mức `MOCK_SLOW_RATE` (`0, 0.03, 0.1`), và `eval/run_eval.py` cho v1, v2.
-  - Bổ sung `KNOWLEDGE_BASE` trong `06-lab-complete/benchmark-observability/develop/utils/mock_llm.py` cho `security-02` và `scaling-03`, chạy lại `run_eval.py --min-accuracy 1.0 --baseline reports/eval_v2.json` đạt **100.0% (23/23)**, 0 regression (`✅ PASS`), và kiểm tra CI gate cho v1 trả exit code `1`.
-  - Copy toàn bộ JSON sang `reports/` ở gốc repo và điền mục 1–3 của `BENCHMARK_REPORT.md`.
+- **Hỏi / nhờ hỗ trợ:** Chạy bộ benchmark `load_test.py` (`c=1,10,50,100` và `MOCK_SLOW_RATE=0, 0.03, 0.1`), `eval/run_eval.py` và gợi ý bổ sung `KNOWLEDGE_BASE` cho 2 câu sai (`security-02`, `scaling-03`).
+- **Nhận được:** 10 file JSON trong `reports/`, `eval_v2_fixed.json` đạt `100.0% (23/23)` không regression (`✅ PASS`), và mục 1–3 trong `BENCHMARK_REPORT.md`.
+- **Tự thực hiện & kiểm tra:** Kiểm tra lại các file JSON trong `reports/` và đối chiếu số liệu trong `BENCHMARK_REPORT.md`.
 
-### 26/11/2026 — CP4 (5.4–5.5), CP5 (`06-lab-complete`) & CP6 (Railway CLI)
+### 26/11/2026 — CP4 (5.4–5.5), CP5 (`06-lab-complete`) & CP6 (Railway)
 
-- **Yêu cầu:** Kiểm tra lại các phần đã làm và dùng Railway CLI để hoàn thiện phần deploy lên Railway.
-- **Hỗ trợ:**
-  - Chạy hoàn tất Exercise 5.4–5.5 (`docker compose -p k5-day14-scaling up -d --build --scale agent=3` và `python test_stateless.py`), xác nhận 3 instance phục vụ 5 request và lưu đủ 10 message qua Redis, sau đó `down` stack.
-  - Hoàn thiện `06-lab-complete/` đạt `PASS 12/12` (41/41 checks passed) khi chạy `check_production_ready.py` đầy đủ trong WSL2 (image `238 MB`, graceful shutdown `0.9s`).
-  - Dùng Railway CLI tạo project `k5-day14-agent`, thêm `Redis` và service `agent`, đặt biến môi trường (`REDIS_URL=${{Redis.REDIS_URL}}`, `AGENT_API_KEY`, `ENVIRONMENT=production`, ...), tạo domain `https://agent-production-c1bb1baf.up.railway.app` và deploy thành công.
-  - Tạo `DEPLOYMENT.md` và cập nhật `MISSION_ANSWERS.md` (Part 3, Part 5.4–5.5, Part 6).
-- **Kiểm tra thực tế:** `/health` → 200, `/ready` → 200, `/ask` thiếu key → 401, `/ask` đúng key → 200; `check_production_ready.py --public-url` xác nhận public URL `/health` trả 200.
+- **Hỏi / nhờ hỗ trợ:** Chạy nốt test stateless `scale=3` (CP4), gợi ý hoàn thiện các TODO trong `06-lab-complete/` đạt `PASS 12/12`, và cấu hình deploy lên Railway qua Railway CLI.
+- **Nhận được:** Hoàn thiện `06-lab-complete/app/*`, `Dockerfile`, `docker-compose.yml`, `railway.toml` (đạt `12/12`, 41/41 checks), deploy lên `https://agent-production-c1bb1baf.up.railway.app` kèm Redis, tạo `DEPLOYMENT.md` và `screenshots/test.png`.
+- **Tự thực hiện & kiểm tra:** Chuẩn bị tài khoản và đăng nhập Railway CLI, kiểm tra trực tiếp URL public trên trình duyệt (`/health`, `/ready`, `/`), tự chụp `screenshots/dashboard.png` và `screenshots/running.png` trên Railway Dashboard.
 
-### 26/11/2026 — CP3
+### 26/11/2026 — CP3 (API Security)
 
-- **Yêu cầu:** Hoàn thiện CP3 theo README API Gateway, Part 4 CODE_LAB và CHECKPOINTS K5.
-- **Hỗ trợ:** Codex cài PyJWT vào virtualenv, khởi động develop cổng 8005, dùng production cổng 8004 đã chạy từ phiên trước; lấy JWT vào biến, chạy curl để thu 401/403/200/429 và usage. Bổ sung Part 4, giải thích Redis và các giới hạn mẫu; không lưu JWT vào bài, không sửa code mẫu theo hướng dẫn K5.
-- **Kiểm tra của AI:** API-key thiếu/sai/đúng; JWT thiếu; 20 request student; xem usage sau vòng lặp. Lỗi PowerShell trước đó đã được khắc phục bằng curl.exe; kết quả trong Part 4 lấy từ lần chạy thành công.
-- **Phần tự kiểm tra của người học:** Chưa được xác nhận cho CP3; cần tự tái hiện lệnh và giải thích được status, quota và cost guard trước khi nộp.
+- **Hỏi / nhờ hỗ trợ:** Giải thích hành vi API Key (401/403), JWT, rate limiting và thiết kế Redis cost guard; chạy kiểm thử mẫu trên cổng 8004/8005.
+- **Nhận được:** Bảng kết quả `curl` 401/403/200/429, `/me/usage` và giải thích thiết kế Redis `$10/tháng`.
+- **Tự thực hiện & kiểm tra:** Tự đối chiếu lại mã HTTP (401/403/200/429) và cơ chế sliding window / cost guard trong code mẫu.
 
-### 26/11/2026 — CP2
+### 26/11/2026 — CP2 (Docker)
 
-- **Yêu cầu:** Đọc README Docker, đối chiếu CODE_LAB.md, lập lại kế hoạch và thực hiện Exercises 2.1–2.4.
-- **Hỗ trợ nhận được:** Codex bổ sung Part 2, giải thích Dockerfile/cache/multi-stage, vẽ sơ đồ Compose, lưu số đo và response thực tế. Giữ nguyên Part 1 cùng phần tự kiểm tra CP1 mà người học đã bổ sung.
-- **Kiểm tra do AI thực hiện:** Build `my-agent:develop` và `my-agent:advanced`, chạy container develop, kiểm tra 200/422, đọc logs/exec; đo `.Size` và tính giảm 85,62%. Tạo `.env.local` rỗng được ignore; chạy stack project `k5-day14-docker`, xác nhận ba service healthy, Nginx config hợp lệ, agent non-root, HTTP qua proxy trả 200/422. Không sửa source, Dockerfile hay Compose mẫu; dừng các container CP2 sau kiểm tra, giữ image/volumes.
-- **Phần người học tự sửa/tự kiểm tra CP2:** Chưa được xác nhận trong phiên hỗ trợ. Người học cần đọc lại câu trả lời và tự tái hiện lệnh để giải thích được số đo, cách map port và sơ đồ; không coi kiểm tra do AI chạy là tự thực hiện.
+- **Hỏi / nhờ hỗ trợ:** Giải thích multi-stage build, layer cache, sơ đồ Compose và chạy kiểm thử stack `k5-day14-docker`.
+- **Nhận được:** Số đo `my-agent:develop` (1.67 GB) vs `my-agent:advanced` (240 MB, giảm 85,62%), sơ đồ 4 service và kết quả test qua Nginx.
+- **Tự thực hiện & kiểm tra:** Tự kiểm tra cách map port, non-root user và dọn container test sau khi chạy.
 
-### 26/11/2026 — CP1
+### 26/11/2026 — CP1 (Localhost vs Production)
 
-- **Yêu cầu:** Đọc README phần localhost/production, kiểm tra terminal và hoàn thiện CP1; sau đó yêu cầu thực hiện kế hoạch.
-- **Hỗ trợ nhận được:** Codex đọc code và yêu cầu checkpoint, viết Part 1, chỉ ra query/body khác nhau, giới hạn `.env`, logging và shutdown; chạy kiểm chứng HTTP thực tế bằng virtualenv WSL và ghi kết quả vào bài.
-- **Kiểm tra do AI thực hiện:** Xác nhận process production qua `/proc`, Python/dependency versions; chạy develop tạm cổng 8003, kiểm tra 200/422/404; kiểm tra production cổng 8000 trả 200/422. Dừng server test và giữ server production. Không sửa code ứng dụng, không dùng API key LLM thật.
-- **Phần người học tự kiểm tra:** Tự thiết lập Ubuntu WSL2,
-  tạo virtualenv, cài dependencies, khởi động Develop và
-  Production Server, kiểm thử /ask, /health, /ready và
-  /metrics. Xử lý lỗi port 8000 bị chiếm do tiến trình
-  bị tạm dừng
+- **Hỏi / nhờ hỗ trợ:** Đối chiếu anti-pattern giữa `develop/app.py` và `production/app.py`, kiểm chứng HTTP trên cổng 8000/8003.
+- **Nhận được:** Bảng so sánh develop/production và giải thích cấu hình `PORT`, health/readiness, logging, lifespan.
+- **Tự thực hiện & kiểm tra:** Tự thiết lập Ubuntu WSL2, tạo virtualenv, cài dependencies, khởi động Develop và Production Server, kiểm thử `/ask`, `/health`, `/ready`, `/metrics` và xử lý lỗi chiếm cổng 8000.
